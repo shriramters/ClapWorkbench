@@ -1,11 +1,11 @@
 cmake_minimum_required(VERSION 3.25)
-project(ClapWorkbench VERSION 0.1 LANGUAGES CXX OBJCXX)
+project(ClapWorkbench VERSION 0.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+set(APP_TARGET_NAME appClapWorkbench)
 
-find_package(Qt6 6.9.2 COMPONENTS Quick CONFIG REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(RtAudio REQUIRED IMPORTED_TARGET rtaudio)
 pkg_check_modules(RtMidi REQUIRED IMPORTED_TARGET rtmidi)
@@ -24,9 +24,10 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(clap clap-helpers)
 
-qt_standard_project_setup(REQUIRES 6.9.1)
+find_package(Qt6 REQUIRED COMPONENTS Core Quick)
+qt_standard_project_setup(REQUIRES 6.9)
 
-qt_add_executable(${PROJECT_NAME}
+qt_add_executable(${APP_TARGET_NAME}
         src/Utils/RecursiveFileSystemWatcher.cpp
         src/Utils/RecursiveFileSystemWatcher.h
         src/Nodes/Node.h
@@ -55,13 +56,13 @@ qt_add_executable(${PROJECT_NAME}
         src/Main.cpp
 )
 
-qt_add_resources(${PROJECT_NAME} "res"
+qt_add_resources(${APP_TARGET_NAME} "res"
     PREFIX "/"
     FILES
         qml/Components/icons.ttf
 )
 
-qt_add_qml_module(${PROJECT_NAME}
+qt_add_qml_module(${APP_TARGET_NAME}
     URI ClapWorkbench
     VERSION 1.0
     IMPORTS
@@ -93,11 +94,11 @@ qt_add_qml_module(${PROJECT_NAME}
         qml/Main.qml
 )
 
-qt_import_qml_plugins(${PROJECT_NAME})
+qt_import_qml_plugins(${APP_TARGET_NAME})
 
-target_include_directories(${PROJECT_NAME} PUBLIC "src" "src/Components" "src/Nodes" ${CMAKE_BINARY_DIR})
+target_include_directories(${APP_TARGET_NAME} PUBLIC "src" "src/Components" "src/Nodes" ${CMAKE_BINARY_DIR})
 
-target_link_libraries(${PROJECT_NAME} PRIVATE
+target_link_libraries(${APP_TARGET_NAME} PRIVATE
     rtmidi
     rtaudio
     clap
@@ -107,17 +108,17 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
 )
 
 if (APPLE)
-    target_compile_options(${PROJECT_NAME} PRIVATE -Wall -Wextra -Wpedantic)
-    target_link_libraries(${PROJECT_NAME} PUBLIC
+    target_compile_options(${APP_TARGET_NAME} PRIVATE -Wall -Wextra -Wpedantic)
+    target_link_libraries(${APP_TARGET_NAME} PUBLIC
             "-framework Cocoa"
             "-framework WebKit")
 endif()
 
-set_target_properties(${PROJECT_NAME} PROPERTIES
+set_target_properties(${APP_TARGET_NAME} PROPERTIES
     QT_QMLCACHEGEN_ARGUMENTS "--only-bytecode"
     QT_QMLTC_EXPORT_ALL_SYMBOLS TRUE  # Needed for static builds
 
-    MACOSX_BUNDLE_GUI_IDENTIFIER io.github.witte.${PROJECT_NAME}
+    MACOSX_BUNDLE_GUI_IDENTIFIER io.github.witte.${APP_TARGET_NAME}
     MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
     MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
     MACOSX_BUNDLE TRUE

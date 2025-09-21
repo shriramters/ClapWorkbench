@@ -11,7 +11,6 @@ PluginLibrary::~PluginLibrary() = default;
 
 void PluginLibrary::loadFromPath(const std::filesystem::path& path)
 {
-    const auto realPath = ocp::findBinaryInAppBundle(path);
     auto* newHandle = ocp::clapHandleFromPath(path);
     auto* newEntry = ocp::clapEntryFromHandle(newHandle);
 
