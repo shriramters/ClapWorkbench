@@ -5,14 +5,24 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-include(cmake/Dependencies.cmake)
-setupDependencies(0.0.1 Darwin arm64)
+find_package(Qt6 6.9.2 COMPONENTS Quick CONFIG REQUIRED)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(RtAudio REQUIRED IMPORTED_TARGET rtaudio)
+pkg_check_modules(RtMidi REQUIRED IMPORTED_TARGET rtmidi)
 
-find_package(Qt6 6.9.1 COMPONENTS Quick CONFIG REQUIRED)
-find_package(RtAudio      CONFIG REQUIRED)
-find_package(RtMidi       CONFIG REQUIRED)
-find_package(clap         CONFIG REQUIRED)
-find_package(clap-helpers CONFIG REQUIRED)
+include(FetchContent)
+FetchContent_Declare(
+    clap
+    GIT_REPOSITORY https://github.com/free-audio/clap.git
+    GIT_TAG main
+)
+
+FetchContent_Declare(
+    clap-helpers
+    GIT_REPOSITORY https://github.com/free-audio/clap-helpers.git
+    GIT_TAG main
+)
+FetchContent_MakeAvailable(clap clap-helpers)
 
 qt_standard_project_setup(REQUIRES 6.9.1)
 
@@ -88,9 +98,12 @@ qt_import_qml_plugins(${PROJECT_NAME})
 target_include_directories(${PROJECT_NAME} PUBLIC "src" "src/Components" "src/Nodes" ${CMAKE_BINARY_DIR})
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
-    RtMidi::rtmidi
-    RtAudio::rtaudio
+    rtmidi
+    rtaudio
+    clap
+    clap-helpers
     Qt6::Quick
+    -latomic
 )
 
 if (APPLE)

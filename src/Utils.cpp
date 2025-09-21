@@ -1,14 +1,16 @@
 #include "Utils.h"
 #include <iostream>
 #include <vector>
-#if __APPLE__
 #include <dlfcn.h>
+
+#if __APPLE__
 #include <CoreFoundation/CoreFoundation.h>
 #endif
 
 namespace ocp
 {
 
+#if __APPLE__
 std::filesystem::path findBinaryInAppBundle(const std::filesystem::path& bundlePath)
 {
     const CFURLRef bundleURL = CFURLCreateFromFileSystemRepresentation(nullptr,
@@ -45,6 +47,20 @@ void* clapHandleFromPath(const std::filesystem::path& path)
 
     return handle;
 }
+#else
+void* clapHandleFromPath(const std::filesystem::path& path)
+{
+    void* handle = dlopen(path.c_str(), RTLD_LAZY);
+    if (!handle)
+    {
+        std::cerr << "Failed to load bundle: " << dlerror() << std::endl;
+        
+        return {};
+    }
+
+    return handle;
+}
+#endif
 
 clap_plugin_entry* clapEntryFromHandle(void* handle)
 {

@@ -11,7 +11,9 @@ struct clap_plugin_entry;
 namespace ocp
 {
 
+#if __APPLE__
 std::filesystem::path findBinaryInAppBundle(const std::filesystem::path& bundlePath);
+#endif
 
 void* clapHandleFromPath(const std::filesystem::path& path);
 
