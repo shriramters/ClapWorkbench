@@ -41,10 +41,10 @@ std::vector<std::filesystem::path> getInstalledClapPlugins(const QString& userPa
     std::vector<std::filesystem::path> claps;
 
     const char* home = std::getenv("HOME");
-    auto path = std::filesystem::path{home} / "Library/Audio/Plug-Ins/CLAP";
+    auto path = std::filesystem::path{home} / ".clap";
     addClapsFromDirectory(path, claps);
 
-    path = std::filesystem::path{"/Library/Audio/Plug-Ins/CLAP"};
+    path = std::filesystem::path{"/usr/lib/clap"};
     addClapsFromDirectory(path, claps);
 
     for (const auto pathsList = userPaths.split(';'); const auto& userPath : pathsList)
